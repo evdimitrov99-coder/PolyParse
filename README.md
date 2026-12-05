@@ -10,7 +10,7 @@ This repository holds the code of the paper
 
 > E. Dimitrov and S. Rangelov, *PolyParse: Image-to-Graph Recognition of Polymer Structures in the Chemical Literature*. (accompanying manuscript)
 
-- Weights: [Hugging Face](https://huggingface.co/erik3509/PolyParse) (`model.safetensors`, CC BY-NC-SA 4.0)
+- Weights: [Hugging Face](https://huggingface.co/erik-dimitrov/PolyParse) (`model.safetensors`, CC BY-NC-SA 4.0)
 - Data (benchmark, stored readings of all models, training labels): [10.5281/zenodo.24856690](https://doi.org/10.5281/zenodo.24856690)
 
 - Archived software release: [10.5281/zenodo.24856688](https://doi.org/10.5281/zenodo.24856688)
