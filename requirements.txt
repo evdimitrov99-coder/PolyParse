@@ -1,0 +1,16 @@
+# Reader and training (Python 3.12). The versions are the ones the model was trained and read with.
+# Install the torch / torchvision build for your GPU or CPU from https://pytorch.org first if pip picks the wrong one.
+torch==2.14.1
+torchvision==0.29.1
+timm==0.4.12
+albumentations==1.1.0
+opencv-python-headless==4.11.0.86
+numpy==1.26.4
+pandas==3.0.6
+scipy==1.17.1
+matplotlib==3.11.2
+pillow==13.0.0
+rdkit==2026.9.1
+SmilesPE==0.0.3
+OpenNMT-py==2.2.0
+safetensors==0.8.0

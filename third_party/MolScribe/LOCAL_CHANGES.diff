@@ -1,0 +1,111 @@
+diff --git a/molscribe/__init__.py b/molscribe/__init__.py
+old mode 100755
+new mode 100644
+diff --git a/molscribe/augment.py b/molscribe/augment.py
+old mode 100755
+new mode 100644
+diff --git a/molscribe/dataset.py b/molscribe/dataset.py
+old mode 100755
+new mode 100644
+index a0b34c0..57d54fc
+--- a/molscribe/dataset.py
++++ b/molscribe/dataset.py
+@@ -424,7 +424,9 @@ class TrainDataset(Dataset):
+             if image is None:
+                 image = np.array([[[255., 255., 255.]] * 10] * 10).astype(np.float32)
+                 print(file_path, 'not found!')
+-            if self.coords_df is not None:
++            # [PolyParse change] rows without positions (real images) train with masked coordinates
++            _nc = self.coords_df.loc[idx, 'node_coords'] if self.coords_df is not None else None
++            if self.coords_df is not None and isinstance(_nc, str) and _nc.strip():
+                 h, w, _ = image.shape
+                 coords = np.array(eval(self.coords_df.loc[idx, 'node_coords']))
+                 if self.pseudo_coords:
+@@ -487,7 +489,7 @@ class TrainDataset(Dataset):
+                             edges[v, u] = t
+                         else:
+                             edges[u, v] = t
+-                            edges[v, u] = 11 - t
++                            edges[v, u] = {5: 6, 6: 5, 7: 8, 8: 7}.get(t, t)  # [PolyParse change]
+                 ref['edges'] = edges
+             else:
+                 ref['edges'] = torch.ones(len(indices), len(indices), dtype=torch.long) * (-100)
+@@ -520,7 +522,7 @@ class TrainDataset(Dataset):
+                             edges[v, u] = t
+                         else:
+                             edges[u, v] = t
+-                            edges[v, u] = 11 - t
++                            edges[v, u] = {5: 6, 6: 5, 7: 8, 8: 7}.get(t, t)  # [PolyParse change]
+                 ref['edges'] = edges
+             else:
+                 ref['edges'] = torch.ones(len(indices), len(indices), dtype=torch.long) * (-100)
+diff --git a/molscribe/inference/__init__.py b/molscribe/inference/__init__.py
+old mode 100755
+new mode 100644
+diff --git a/molscribe/inference/beam_search.py b/molscribe/inference/beam_search.py
+old mode 100755
+new mode 100644
+diff --git a/molscribe/inference/decode_strategy.py b/molscribe/inference/decode_strategy.py
+old mode 100755
+new mode 100644
+diff --git a/molscribe/inference/greedy_search.py b/molscribe/inference/greedy_search.py
+old mode 100755
+new mode 100644
+diff --git a/molscribe/interface.py b/molscribe/interface.py
+index 54a3a2e..d039feb 100644
+--- a/molscribe/interface.py
++++ b/molscribe/interface.py
+@@ -13,7 +13,7 @@ from .chemistry import convert_graph_to_smiles
+ from .tokenizer import get_tokenizer
+ 
+ 
+-BOND_TYPES = ["", "single", "double", "triple", "aromatic", "solid wedge", "dashed wedge"]
++BOND_TYPES = ["", "single", "double", "triple", "aromatic", "solid wedge", "dashed wedge", "bracket in", "bracket out", "bracket shared"]  # [PolyParse change]
+ 
+ 
+ def safe_load(module, module_states):
+diff --git a/molscribe/loss.py b/molscribe/loss.py
+index 24d7dc3..2d58bf7 100644
+--- a/molscribe/loss.py
++++ b/molscribe/loss.py
+@@ -73,7 +73,7 @@ class GraphLoss(nn.Module):
+ 
+     def __init__(self):
+         super(GraphLoss, self).__init__()
+-        weight = torch.ones(7) * 10
++        weight = torch.ones(int(__import__('os').environ.get('MS_EDGE_CLASSES', '7'))) * 10  # [PolyParse change]
+         weight[0] = 1
+         self.criterion = nn.CrossEntropyLoss(weight, ignore_index=-100)
+ 
+diff --git a/molscribe/model.py b/molscribe/model.py
+old mode 100755
+new mode 100644
+index bff85e0..e23e517
+--- a/molscribe/model.py
++++ b/molscribe/model.py
+@@ -259,7 +259,7 @@ class GraphPredictor(nn.Module):
+         self.coords = coords
+         self.mlp = nn.Sequential(
+             nn.Linear(decoder_dim * 2, decoder_dim), nn.GELU(),
+-            nn.Linear(decoder_dim, 7)
++            nn.Linear(decoder_dim, int(__import__('os').environ.get('MS_EDGE_CLASSES', '7')))  # [PolyParse change]
+         )
+         if coords:
+             self.coords_mlp = nn.Sequential(
+@@ -300,6 +300,10 @@ def get_edge_prediction(edge_prob):
+             edge_prob[i][j][6] = (edge_prob[i][j][6] + edge_prob[j][i][5]) / 2
+             edge_prob[j][i][5] = edge_prob[i][j][6]
+             edge_prob[j][i][6] = edge_prob[i][j][5]
++            if len(edge_prob[i][j]) > 7:  # [PolyParse change] bracket classes: 7/8 a pair, 9 symmetric
++                a, b = (edge_prob[i][j][7] + edge_prob[j][i][8]) / 2, (edge_prob[i][j][8] + edge_prob[j][i][7]) / 2
++                edge_prob[i][j][7], edge_prob[i][j][8], edge_prob[j][i][7], edge_prob[j][i][8] = a, b, b, a
++                edge_prob[i][j][9] = edge_prob[j][i][9] = (edge_prob[i][j][9] + edge_prob[j][i][9]) / 2
+     prediction = np.argmax(edge_prob, axis=2).tolist()
+     score = np.max(edge_prob, axis=2).tolist()
+     return prediction, score
+diff --git a/molscribe/utils.py b/molscribe/utils.py
+old mode 100755
+new mode 100644
+diff --git a/train.py b/train.py
+old mode 100755
+new mode 100644

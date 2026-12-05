@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite this release."
+title: "PolyParse"
+version: "1.0.0"
+license: MIT
+authors:
+  - family-names: Dimitrov
+    given-names: Erik
+    orcid: "https://orcid.org/0009-0000-6788-9519"
+    affiliation: "Institute of Polymers, Bulgarian Academy of Sciences"
+  - family-names: Rangelov
+    given-names: Stanislav
+    orcid: "https://orcid.org/0000-0003-1418-1570"
+    affiliation: "Institute of Polymers, Bulgarian Academy of Sciences"
+doi: "10.5281/zenodo.24856688"
+repository-code: "https://github.com/evdimitrov99-coder/PolyParse"

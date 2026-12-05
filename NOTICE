@@ -1,0 +1,22 @@
+PolyParse
+Copyright (c) 2026 Erik Dimitrov and Stanislav Rangelov. MIT License (see LICENSE).
+
+Third-party code in this repository
+
+  third_party/MolScribe/
+      MolScribe, https://github.com/thomas0809/MolScribe, Copyright (c) 2022 Yujie Qian, MIT License
+      (third_party/MolScribe/LICENSE). The files are the upstream ones with the changes listed in
+      third_party/MolScribe/LOCAL_CHANGES.diff. As upstream, the folder molscribe/indigo/ holds the Python interface
+      and the Linux libraries of the Indigo toolkit, Copyright (c) EPAM Systems, Apache License 2.0
+      (https://github.com/epam/Indigo).
+
+Not included; installed or downloaded by the user under their own licenses
+
+  PyTorch, timm, RDKit, Indigo, Open Babel and the other packages of the requirements files.
+  The Chemistry Development Kit (LGPL), used by the second generator as synth_v2/lib/cdk.jar.
+  The fonts that the generators read from the system font folder.
+  The comparison models that runners/run_ocsr.py can run (MolScribe weights, PolymerScribe, MolParser, COMO,
+  MolGrapher, Qwen3-VL), each with its own code and weights.
+  The two public data sets of hypothetical repeat units read by synth_v2/sample_hypo.py.
+
+The model weights are distributed separately under CC BY-NC-SA 4.0.
